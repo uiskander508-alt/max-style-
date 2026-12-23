@@ -1,6 +1,16 @@
 MAX STYLE — файлы для PWA / Android
 
-1. Загрузите manifest.webmanifest в корень репозитория GitHub
+1. Загрузите {
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "uiskander508-alt.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "uiskander508-alt.github",
+  "start_url": "/",
+  "theme_color": "#090912"
+}  в корень репозитория GitHub
    (рядом с index.html).
 2. Загрузите папку icons целиком в корень репозитория.
 3. Откройте index.html на GitHub и добавьте эту строку ВНУТРИ <head>:
