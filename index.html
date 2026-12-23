@@ -6,12 +6,11 @@
 <meta name="theme-color" content="#090912">
 <title>MAX STYLE</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="app">
 <header class="topbar"><div class="brand">MAX <span>STYLE</span><small>DARK NEON</small></div><span class="status-dot"></span></header>
-
 <main>
 <section id="chatsView" class="view active">
   <div class="page-heading"><div><h1>Чаты</h1><p>Твои переписки в MAX STYLE</p></div><button id="newChatBtn" class="add-btn" aria-label="Создать чат">＋</button></div>
@@ -19,13 +18,11 @@
   <div id="chatList" class="chat-list"></div>
   <p class="notice">Демонстрационные чаты хранятся только в этом браузере. Они не подключаются к MAX и не отправляют сообщения настоящим пользователям.</p>
 </section>
-
 <section id="conversationView" class="view">
   <div class="conversation-head"><button id="backBtn" class="back-btn" aria-label="Назад">‹</button><div id="chatAvatar" class="mini-avatar">А</div><div class="conversation-title"><b id="chatName">Чат</b><small>MAX STYLE · демо</small></div><button id="chatMenuBtn" class="menu-btn" aria-label="Меню чата">⋯</button></div>
   <div id="messages" class="messages"></div>
   <form id="sendForm" class="composer"><input id="messageInput" maxlength="500" placeholder="Написать сообщение…" autocomplete="off"><button type="submit" aria-label="Отправить">➤</button></form>
 </section>
-
 <section id="profileView" class="view">
   <div class="page-heading"><div><h1>Профиль</h1><p>Настрой внешний вид</p></div></div>
   <div class="profile-card"><div id="banner" class="banner"></div><div class="profile-content"><div id="avatar" class="avatar">M</div><h2 id="previewName">Твоё имя</h2><p>Твой стиль · MAX STYLE</p><div id="sampleBubble" class="sample-bubble">Привет! Это мой новый стиль ✨</div></div></div>
@@ -39,13 +36,11 @@
   </div>
 </section>
 </main>
-
 <nav class="bottom-nav" aria-label="Основная навигация">
-  <button class="nav-btn active" data-tab="chatsView"><span class="nav-icon">💬</span><span>Чаты</span></button>
-  <button class="nav-btn" data-tab="profileView"><span class="nav-icon">👤</span><span>Профиль</span></button>
+  <button type="button" class="nav-btn active" data-tab="chatsView" onclick="showView('chatsView')"><span class="nav-icon">💬</span><span>Чаты</span></button>
+  <button type="button" class="nav-btn" data-tab="profileView" onclick="showView('profileView')"><span class="nav-icon">👤</span><span>Профиль</span></button>
 </nav>
 </div>
-
 <div id="modal" class="modal hidden"><div class="modal-card"><h2>Новый демонстрационный чат</h2><label>Имя собеседника<input id="newChatName" maxlength="32" placeholder="Например, Алекс"></label><div class="modal-actions"><button id="cancelModal" class="ghost-btn">Отмена</button><button id="createChat" class="primary-btn">Создать</button></div></div></div>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body></html>
