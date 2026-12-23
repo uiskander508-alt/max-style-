@@ -1,0 +1,9 @@
+{
+  "name": "MAX STYLE — редактор профиля",
+  "short_name": "MAX STYLE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111625",
+  "theme_color": "#151a29",
+  "description": "Независимый редактор оформления профиля и баннеров."
+}
