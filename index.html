@@ -1,46 +1,7 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090912">
-<title>MAX STYLE</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=4">
-</head>
-<body>
-<div class="app">
-<header class="topbar"><div class="brand">MAX <span>STYLE</span><small>DARK NEON</small></div><span class="status-dot"></span></header>
-<main>
-<section id="chatsView" class="view active">
-  <div class="page-heading"><div><h1>Чаты</h1><p>Твои переписки в MAX STYLE</p></div><button id="newChatBtn" class="add-btn" aria-label="Создать чат">＋</button></div>
-  <input id="searchInput" class="search" placeholder="Поиск чатов" autocomplete="off">
-  <div id="chatList" class="chat-list"></div>
-  <p class="notice">Демонстрационные чаты хранятся только в этом браузере. Они не подключаются к MAX и не отправляют сообщения настоящим пользователям.</p>
-</section>
-<section id="conversationView" class="view">
-  <div class="conversation-head"><button id="backBtn" class="back-btn" aria-label="Назад">‹</button><div id="chatAvatar" class="mini-avatar">А</div><div class="conversation-title"><b id="chatName">Чат</b><small>MAX STYLE · демо</small></div><button id="chatMenuBtn" class="menu-btn" aria-label="Меню чата">⋯</button></div>
-  <div id="messages" class="messages"></div>
-  <form id="sendForm" class="composer"><input id="messageInput" maxlength="500" placeholder="Написать сообщение…" autocomplete="off"><button type="submit" aria-label="Отправить">➤</button></form>
-</section>
-<section id="profileView" class="view">
-  <div class="page-heading"><div><h1>Профиль</h1><p>Настрой внешний вид</p></div></div>
-  <div class="profile-card"><div id="banner" class="banner"></div><div class="profile-content"><div id="avatar" class="avatar">M</div><h2 id="previewName">Твоё имя</h2><p>Твой стиль · MAX STYLE</p><div id="sampleBubble" class="sample-bubble">Привет! Это мой новый стиль ✨</div></div></div>
-  <div class="settings-card">
-    <label>Имя профиля<input id="nameInput" maxlength="32" value="Твоё имя"></label>
-    <label>Цвет сообщений<div class="color-row"><button class="swatch" data-color="#a855f7" style="background:#a855f7" aria-label="Фиолетовый"></button><button class="swatch" data-color="#06b6d4" style="background:#06b6d4" aria-label="Голубой"></button><button class="swatch" data-color="#ec4899" style="background:#ec4899" aria-label="Розовый"></button><button class="swatch" data-color="#22c55e" style="background:#22c55e" aria-label="Зелёный"></button><input id="customColor" type="color" value="#a855f7" aria-label="Свой цвет"></div></label>
-    <label>Баннер из галереи<input id="bannerFile" type="file" accept="image/*"></label>
-    <label>Фото профиля<input id="avatarFile" type="file" accept="image/*"></label>
-    <button id="saveProfile" class="primary-btn">Сохранить профиль</button>
-    <div id="saveStatus" class="save-status"></div>
-  </div>
-</section>
-</main>
-<nav class="bottom-nav" aria-label="Основная навигация">
-  <button type="button" class="nav-btn active" data-tab="chatsView" onclick="showView('chatsView')"><span class="nav-icon">💬</span><span>Чаты</span></button>
-  <button type="button" class="nav-btn" data-tab="profileView" onclick="showView('profileView')"><span class="nav-icon">👤</span><span>Профиль</span></button>
-</nav>
-</div>
-<div id="modal" class="modal hidden"><div class="modal-card"><h2>Новый демонстрационный чат</h2><label>Имя собеседника<input id="newChatName" maxlength="32" placeholder="Например, Алекс"></label><div class="modal-actions"><button id="cancelModal" class="ghost-btn">Отмена</button><button id="createChat" class="primary-btn">Создать</button></div></div></div>
-<script src="app.js?v=4"></script>
-</body></html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090912"><title>MAX STYLE</title><link rel="stylesheet" href="style.css?v=5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<div class="app"><header><div class="brand">MAX <span>STYLE</span><small>REAL CHAT</small></div><div id="accountLabel" class="account-label">Не выполнен вход</div></header><main>
+<section id="authView" class="view active"><div class="welcome"><div class="logo">M</div><h1>Добро пожаловать</h1><p>Войди или создай аккаунт MAX STYLE</p></div><div class="panel"><div class="tabs"><button id="loginTab" class="tab active" type="button">Вход</button><button id="signupTab" class="tab" type="button">Регистрация</button></div><label id="usernameWrap" class="hidden">Имя пользователя<input id="username" placeholder="например, alex" autocomplete="username"></label><label>Электронная почта<input id="email" type="email" placeholder="name@example.com" autocomplete="email"></label><label>Пароль<input id="password" type="password" placeholder="Не менее 6 символов" autocomplete="current-password"></label><button id="authSubmit" class="primary" type="button">Войти</button><p id="authStatus" class="status" role="status"></p></div><p class="fine">Используй действующий адрес электронной почты. Если включено подтверждение почты, сначала открой письмо от Supabase.</p></section>
+<section id="peopleView" class="view"><div class="heading"><div><h1>Люди</h1><p>Найди пользователя по имени</p></div></div><input id="peopleSearch" class="search" placeholder="Поиск по имени пользователя"><div id="peopleList" class="list"></div><p class="fine">Показываются аккаунты MAX STYLE, созданные другими пользователями.</p></section>
+<section id="chatView" class="view"><div class="chat-head"><button id="backPeople" type="button" class="back">‹</button><div class="person-avatar" id="peerAvatar">?</div><div><b id="peerName">Чат</b><small>MAX STYLE · онлайн-чат</small></div></div><div id="messages" class="messages"></div><form id="sendForm" class="composer"><input id="messageText" maxlength="2000" placeholder="Сообщение…" autocomplete="off"><button type="submit">➤</button></form></section>
+<section id="profileView" class="view"><div class="heading"><div><h1>Профиль</h1><p>Твой аккаунт MAX STYLE</p></div></div><div class="profile-box"><div class="avatar" id="myAvatar">M</div><h2 id="myUsername">Пользователь</h2><p id="myEmail"></p></div><button id="logout" class="danger" type="button">Выйти из аккаунта</button></section>
+</main><nav id="bottomNav" class="bottom-nav hidden"><button type="button" class="nav-btn active" data-view="peopleView"><span>💬</span>Люди</button><button type="button" class="nav-btn" data-view="profileView"><span>👤</span>Профиль</button></nav></div><script src="app.js?v=5"></script></body></html>

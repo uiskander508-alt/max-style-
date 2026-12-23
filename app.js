@@ -1,120 +1,57 @@
-const $ = id => document.getElementById(id);
-let chats = [
-  {id:'c1',name:'Алекс',messages:[{text:'Привет! Как тебе новый дизайн?',mine:false,time:'12:41'},{text:'Очень нравится, особенно неон 💜',mine:true,time:'12:43'}]},
-  {id:'c2',name:'Друзья',messages:[{text:'Здесь будет ваша общая переписка',mine:false,time:'Вчера'}]},
-  {id:'c3',name:'MAX STYLE',messages:[{text:'Добро пожаловать в свой стиль ✨',mine:false,time:'Пн'}]}
-];
-let activeChat = null, accent = '#a855f7', bannerData = '', avatarData = '';
-
-function showView(id) {
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-  if (id === 'chatsView') renderChats();
-}
-window.showView = showView;
-
-try {
-  const saved = JSON.parse(localStorage.getItem('maxstyle_chats') || 'null');
-  if (Array.isArray(saved)) chats = saved;
-} catch(e) {}
-
-function save() {
-  try {
-    localStorage.setItem('maxstyle_chats', JSON.stringify(chats));
-    const name = $('nameInput');
-    localStorage.setItem('maxstyle_profile', JSON.stringify({name:name ? name.value : 'Твоё имя',accent,bannerData,avatarData}));
-  } catch(e) {
-    const status = $('saveStatus');
-    if (status) status.textContent = 'Не удалось сохранить. Возможно, изображение слишком большое.';
+const SUPABASE_URL = 'https://rvunwtdaqvxjcvumurtm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_goSZ6L709M3I7htGOyt4eA_yxF-km0u';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let session=null, me=null, peer=null, signupMode=false, channel=null;
+const $=id=>document.getElementById(id);
+function view(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));}
+function message(el,s){$(el).textContent=s;}
+$('loginTab').onclick=()=>setMode(false); $('signupTab').onclick=()=>setMode(true);
+function setMode(v){signupMode=v;$('loginTab').classList.toggle('active',!v);$('signupTab').classList.toggle('active',v);$('usernameWrap').classList.toggle('hidden',!v);$('authSubmit').textContent=v?'Создать аккаунт':'Войти';$('password').autocomplete=v?'new-password':'current-password';message('authStatus','');}
+$('authSubmit').onclick=async()=>{
+ const email=$('email').value.trim(), password=$('password').value, username=$('username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+ if(!email||password.length<6){message('authStatus','Укажи почту и пароль минимум из 6 символов.');return;}
+ message('authStatus','Подключаемся…');$('authSubmit').disabled=true;
+ try {
+  let result;
+  if(signupMode) {
+   if(username.length<3) throw new Error('Имя пользователя: минимум 3 символа (латиница, цифры или _).');
+   result=await db.auth.signUp({email,password,options:{data:{username}}});
+   if(result.error)throw result.error;
+   message('authStatus',result.data.session?'Аккаунт создан!':'Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');
+   if(result.data.session) await loadAccount(result.data.session);
+  } else {
+   result=await db.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   await loadAccount(result.data.session);
   }
+ } catch(e){message('authStatus',e.message||'Ошибка подключения');} finally{$('authSubmit').disabled=false;}
+};
+async function loadAccount(s){
+ session=s; const {data,error}=await db.from('profiles').select('id,username').eq('id',s.user.id).maybeSingle();
+ if(error)throw error;
+ if(!data)throw new Error('Профиль ещё создаётся. Попробуй выйти и войти снова.');
+ me=data; $('accountLabel').textContent='@'+me.username;$('myUsername').textContent='@'+me.username;$('myEmail').textContent=s.user.email;$('myAvatar').textContent=me.username[0].toUpperCase();
+ $('bottomNav').classList.remove('hidden');view('peopleView');await loadPeople();
 }
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadPeople(){
+ const q=$('peopleSearch').value.trim().toLowerCase();
+ let req=db.from('profiles').select('id,username').neq('id',me.id).order('username').limit(100);
+ if(q)req=req.ilike('username','%'+q+'%');
+ const {data,error}=await req;const root=$('peopleList');root.innerHTML='';
+ if(error){root.textContent=error.message;return;}
+ if(!data.length){root.innerHTML='<div class="empty">Пользователи не найдены</div>';return;}
+ data.forEach(p=>{const b=document.createElement('button');b.className='person';b.type='button';const av=document.createElement('div');av.className='person-avatar';av.textContent=p.username[0].toUpperCase();const t=document.createElement('div');const strong=document.createElement('b');strong.textContent='@'+p.username;const small=document.createElement('small');small.textContent='Открыть личный чат';t.append(strong,small);b.append(av,t);b.onclick=()=>openPeer(p);root.append(b);});
 }
-function renderChats() {
-  const root = $('chatList');
-  if (!root) return;
-  const q = ($('searchInput')?.value || '').toLowerCase();
-  root.innerHTML = '';
-  const list = chats.filter(c => c.name.toLowerCase().includes(q));
-  if (!list.length) { root.innerHTML = '<div class="empty">Чаты не найдены</div>'; return; }
-  list.forEach(c => {
-    const m = c.messages[c.messages.length - 1];
-    const el = document.createElement('button');
-    el.type = 'button'; el.className = 'chat-item';
-    el.innerHTML = `<div class="chat-avatar">${escapeHtml(c.name[0] || '?')}</div><div class="chat-meta"><div class="chat-line"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(m?.time || '')}</small></div><div class="last-message">${m?.mine ? 'Вы: ' : ''}${escapeHtml(m?.text || 'Нет сообщений')}</div></div>`;
-    el.addEventListener('click', () => openChat(c.id));
-    root.appendChild(el);
-  });
+$('peopleSearch').addEventListener('input',()=>{clearTimeout(window.peopleTimer);window.peopleTimer=setTimeout(loadPeople,250);});
+async function openPeer(p){peer=p;$('peerName').textContent='@'+p.username;$('peerAvatar').textContent=p.username[0].toUpperCase();view('chatView');await loadMessages();if(channel)await db.removeChannel(channel);channel=db.channel('dm-'+[me.id,p.id].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{if(payload.new.sender_id===peer.id||payload.new.receiver_id===peer.id)loadMessages();}).subscribe();}
+async function loadMessages(){
+ if(!peer)return;const {data,error}=await db.from('messages').select('id,sender_id,receiver_id,body,created_at').or(`and(sender_id.eq.${me.id},receiver_id.eq.${peer.id}),and(sender_id.eq.${peer.id},receiver_id.eq.${me.id})`).order('created_at');
+ const root=$('messages');root.innerHTML='';if(error){root.textContent=error.message;return;}
+ data.forEach(m=>{const b=document.createElement('div');b.className='bubble'+(m.sender_id===me.id?' mine':'');b.textContent=m.body;const tm=document.createElement('time');tm.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});b.append(tm);root.append(b);});root.scrollTop=root.scrollHeight;
 }
-function openChat(id) {
-  activeChat = chats.find(c => c.id === id);
-  if (!activeChat) return;
-  $('chatName').textContent = activeChat.name;
-  $('chatAvatar').textContent = activeChat.name[0] || '?';
-  showView('conversationView');
-  renderMessages();
-}
-function renderMessages() {
-  const root = $('messages');
-  if (!root || !activeChat) return;
-  root.innerHTML = '';
-  activeChat.messages.forEach(m => {
-    const el = document.createElement('div');
-    el.className = 'message' + (m.mine ? ' mine' : '');
-    el.innerHTML = `${escapeHtml(m.text)}<time>${escapeHtml(m.time || '')}</time>`;
-    root.appendChild(el);
-  });
-  root.scrollTop = root.scrollHeight;
-}
-$('searchInput')?.addEventListener('input', renderChats);
-$('backBtn')?.addEventListener('click', () => { activeChat = null; showView('chatsView'); });
-$('sendForm')?.addEventListener('submit', e => {
-  e.preventDefault();
-  const text = $('messageInput').value.trim();
-  if (!text || !activeChat) return;
-  const d = new Date();
-  activeChat.messages.push({text,mine:true,time:d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});
-  $('messageInput').value = ''; save(); renderMessages(); renderChats();
-});
-$('newChatBtn')?.addEventListener('click', () => { $('modal').classList.remove('hidden'); $('newChatName').focus(); });
-$('cancelModal')?.addEventListener('click', () => $('modal').classList.add('hidden'));
-$('createChat')?.addEventListener('click', () => {
-  const name = $('newChatName').value.trim();
-  if (!name) return;
-  const c = {id:'c'+Date.now(),name,messages:[{text:'Чат создан. Напиши первое сообщение!',mine:false,time:'сейчас'}]};
-  chats.unshift(c); $('newChatName').value = ''; $('modal').classList.add('hidden'); save(); renderChats(); openChat(c.id);
-});
-$('chatMenuBtn')?.addEventListener('click', () => {
-  if (!activeChat) return;
-  if (confirm('Удалить этот демонстрационный чат?')) {
-    chats = chats.filter(c => c.id !== activeChat.id); activeChat = null; showView('chatsView'); save();
-  }
-});
-function setColor(c) {
-  accent = c; document.documentElement.style.setProperty('--accent', c);
-  if ($('sampleBubble')) $('sampleBubble').style.borderColor = c;
-}
-document.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => setColor(b.dataset.color)));
-$('customColor')?.addEventListener('input', e => setColor(e.target.value));
-$('nameInput')?.addEventListener('input', () => $('previewName').textContent = $('nameInput').value || 'Твоё имя');
-function readImage(file, cb) {
-  if (!file) return;
-  const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(file);
-}
-$('bannerFile')?.addEventListener('change', e => readImage(e.target.files[0], v => { bannerData = v; $('banner').style.backgroundImage = `url("${v}")`; }));
-$('avatarFile')?.addEventListener('change', e => readImage(e.target.files[0], v => { avatarData = v; $('avatar').innerHTML = `<img alt="Аватар" src="${v}">`; }));
-$('saveProfile')?.addEventListener('click', () => { save(); $('saveStatus').textContent = 'Профиль сохранён ✓'; });
-try {
-  const p = JSON.parse(localStorage.getItem('maxstyle_profile') || 'null');
-  if (p) {
-    $('nameInput').value = p.name || 'Твоё имя'; $('previewName').textContent = $('nameInput').value;
-    setColor(p.accent || accent); bannerData = p.bannerData || ''; avatarData = p.avatarData || '';
-    if (bannerData) $('banner').style.backgroundImage = `url("${bannerData}")`;
-    if (avatarData) $('avatar').innerHTML = `<img alt="Аватар" src="${avatarData}">`;
-  }
-} catch(e) {}
-renderChats();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js?v=4', {updateViaCache:'none'}).then(reg => reg.update()).catch(() => {});
-}
+$('sendForm').onsubmit=async e=>{e.preventDefault();const body=$('messageText').value.trim();if(!body||!peer)return;$('messageText').value='';const {error}=await db.from('messages').insert({sender_id:me.id,receiver_id:peer.id,body});if(error){alert('Не удалось отправить: '+error.message);$('messageText').value=body;}else await loadMessages();};
+$('backPeople').onclick=async()=>{if(channel){await db.removeChannel(channel);channel=null;}view('peopleView');};
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>view(b.dataset.view));
+$('logout').onclick=async()=>{if(channel)await db.removeChannel(channel);await db.auth.signOut();session=null;me=null;peer=null;$('bottomNav').classList.add('hidden');$('accountLabel').textContent='Не выполнен вход';setMode(false);view('authView');};
+db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_IN'&&s&&!me)loadAccount(s).catch(e=>message('authStatus',e.message));});
+(async()=>{const {data}=await db.auth.getSession();if(data.session)await loadAccount(data.session).catch(e=>message('authStatus',e.message));})();
