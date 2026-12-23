@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151a29">
+<title>MAX STYLE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">M</span><span>MAX <b>STYLE</b></span></div>
+  <button class="icon-btn" id="saveSettings" aria-label="Сохранить">✓</button>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">ТВОЁ ОФОРМЛЕНИЕ</p>
+    <h1>Создай свой стиль</h1>
+    <p class="muted">Собери профиль с баннером и аватаркой. Это отдельный редактор — он не подключается к MAX и не меняет официальный профиль.</p>
+  </section>
+
+  <section class="preview-card">
+    <div class="cover" id="coverPreview">
+      <div class="cover-copy"><span>МОЙ ПРОФИЛЬ</span><small>МОЙ УНИКАЛЬНЫЙ СТИЛЬ</small></div>
+    </div>
+    <div class="profile-row">
+      <div class="avatar" id="avatarPreview"><span>👤</span></div>
+      <div class="profile-info"><strong id="namePreview">Мой профиль</strong><small>Предпросмотр профиля</small></div>
+    </div>
+    <div class="chat-preview">
+      <span class="chat-caption">Пример сообщения</span>
+      <div class="bubble" id="bubblePreview">Привет! Это мой стиль 😊</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Профиль</h2>
+    <label class="field-label" for="profileName">Имя профиля</label>
+    <input id="profileName" maxlength="32" value="Мой профиль" placeholder="Например, Алекс">
+    <div class="button-row">
+      <button class="secondary" id="chooseAvatar">Загрузить аватарку</button>
+      <button class="secondary" id="removeAvatar">Убрать фото</button>
+    </div>
+    <p class="hint">Фотография будет показана в круглой рамке поверх баннера.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Баннер профиля</h2>
+    <p class="muted small">Выбери готовый фон или загрузи свою картинку.</p>
+    <div class="swatches" id="bannerSwatches"></div>
+    <div class="button-row">
+      <button class="secondary" id="chooseBanner">Загрузить свой баннер</button>
+      <button class="secondary" id="clearBanner">Вернуть цвет</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Цвет сообщения</h2>
+    <div class="swatches" id="messageSwatches"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Сохранить результат</h2>
+    <p class="muted small">Сохрани макет профиля как изображение PNG в галерею телефона.</p>
+    <button class="primary full" id="exportImage">Сохранить изображение профиля</button>
+    <button class="text-btn full" id="resetAll">Сбросить оформление</button>
+  </section>
+  <p class="footnote">MAX STYLE — независимый демонстрационный редактор. Не является официальным приложением MAX, не использует его логотипы или авторизацию и не получает доступ к аккаунтам, контактам и сообщениям MAX.</p>
+</main>
+
+<input type="file" id="avatarInput" accept="image/*" hidden>
+<input type="file" id="bannerInput" accept="image/*" hidden>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
