@@ -3,7 +3,12 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_goSZ6L709M3I7htGOyt4eA_yxF-km0u
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let session=null, me=null, peer=null, signupMode=false, channel=null;
 const $=id=>document.getElementById(id);
-function view(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));}
+function view(id){
+ document.querySelectorAll('.view').forEach(x=>{x.classList.toggle('active',x.id===id);});
+ document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.view===id));
+ document.body.classList.toggle('chat-open',id==='chatView');
+ document.getElementById('topHeader').classList.toggle('header-hidden',id==='chatView');
+}
 function message(el,s){$(el).textContent=s;}
 $('loginTab').onclick=()=>setMode(false); $('signupTab').onclick=()=>setMode(true);
 function setMode(v){signupMode=v;$('loginTab').classList.toggle('active',!v);$('signupTab').classList.toggle('active',v);$('usernameWrap').classList.toggle('hidden',!v);$('authSubmit').textContent=v?'Создать аккаунт':'Войти';$('password').autocomplete=v?'new-password':'current-password';message('authStatus','');}
@@ -30,7 +35,8 @@ async function loadAccount(s){
  session=s; const {data,error}=await db.from('profiles').select('id,username').eq('id',s.user.id).maybeSingle();
  if(error)throw error;
  if(!data)throw new Error('Профиль ещё создаётся. Попробуй выйти и войти снова.');
- me=data; $('accountLabel').textContent='@'+me.username;$('myUsername').textContent='@'+me.username;$('myEmail').textContent=s.user.email;$('myAvatar').textContent=me.username[0].toUpperCase();
+ me=data; $('accountLabel').textContent='@'+me.username;$('myUsername').textContent='@'+me.username;$('myEmail').textContent=s.user.email;$('myAvatar').textContent=me.username[0].toUpperCase();$('editUsername').value=me.username;
+ const savedAccent=localStorage.getItem('maxStyleAccent')||'#a855f7';document.documentElement.style.setProperty('--accent',savedAccent);$('accentColor').value=savedAccent;
  $('bottomNav').classList.remove('hidden');view('peopleView');await loadPeople();
 }
 async function loadPeople(){
@@ -52,6 +58,18 @@ async function loadMessages(){
 $('sendForm').onsubmit=async e=>{e.preventDefault();const body=$('messageText').value.trim();if(!body||!peer)return;$('messageText').value='';const {error}=await db.from('messages').insert({sender_id:me.id,receiver_id:peer.id,body});if(error){alert('Не удалось отправить: '+error.message);$('messageText').value=body;}else await loadMessages();};
 $('backPeople').onclick=async()=>{if(channel){await db.removeChannel(channel);channel=null;}view('peopleView');};
 document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>view(b.dataset.view));
+$('saveProfile').onclick=async()=>{
+ const username=$('editUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+ if(username.length<3){message('profileStatus','Имя должно содержать минимум 3 символа: латиница, цифры или _.');return;}
+ message('profileStatus','Сохраняем…');$('saveProfile').disabled=true;
+ try{
+  const {data,error}=await db.from('profiles').update({username}).eq('id',me.id).select('id,username').single();
+  if(error)throw error;me=data;$('myUsername').textContent='@'+me.username;$('accountLabel').textContent='@'+me.username;$('myAvatar').textContent=me.username[0].toUpperCase();
+  const accent=$('accentColor').value;localStorage.setItem('maxStyleAccent',accent);document.documentElement.style.setProperty('--accent',accent);
+  message('profileStatus','Профиль сохранён!');
+ }catch(e){message('profileStatus',e.code==='23505'?'Это имя уже занято. Выбери другое.':(e.message||'Не удалось сохранить профиль'));}
+ finally{$('saveProfile').disabled=false;}
+};
 $('logout').onclick=async()=>{if(channel)await db.removeChannel(channel);await db.auth.signOut();session=null;me=null;peer=null;$('bottomNav').classList.add('hidden');$('accountLabel').textContent='Не выполнен вход';setMode(false);view('authView');};
 db.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_IN'&&s&&!me)loadAccount(s).catch(e=>message('authStatus',e.message));});
 (async()=>{const {data}=await db.auth.getSession();if(data.session)await loadAccount(data.session).catch(e=>message('authStatus',e.message));})();
